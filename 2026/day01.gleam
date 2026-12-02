@@ -26,6 +26,8 @@ pub fn main() {
       acc
       |> list.prepend(#(id, freq))
       |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
+      // part 2
+      // |> list.reverse()
       |> list.take(3)
     })
     |> list.fold(1, fn(acc, x) { acc * x.0 })
