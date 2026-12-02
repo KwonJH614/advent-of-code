@@ -17,8 +17,7 @@ pub fn main() {
   let counts =
     list.fold(numbers, dict.new(), fn(acc, x) {
       let count = dict.get(acc, x) |> result.unwrap(0)
-      let count = count + 1
-      dict.insert(acc, x, count)
+      dict.insert(acc, x, count + 1)
     })
 
   let result =
