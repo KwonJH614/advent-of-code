@@ -2,6 +2,7 @@ import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/string
+import gleam/result
 import simplifile
 
 pub fn main() {
@@ -13,29 +14,22 @@ pub fn main() {
     |> string.split("\n")
     |> list.try_map(int.parse)
 
-  let data = dict.new()
-
   let counts =
-    list.fold(numbers, data, fn(acc, x) {
-      case dict.get(acc, x) {
-        Ok(value) -> {
-          let count = value + 1
-          dict.insert(acc, x, count)
-        }
-
-        Error(Nil) -> {
-          dict.insert(acc, x, 1)
-        }
-      }
+    list.fold(numbers, dict.new(), fn(acc, x) {
+      let count = dict.get(acc, x) |> result.unwrap(0)
+      let count = count + 1
+      dict.insert(acc, x, count)
     })
 
   let result =
     counts
-    |> dict.to_list
-    |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
-    |> list.take(3)
-    |> list.map(fn(number) { number.0 })
-    |> list.fold(1, fn(acc, x) { acc * x })
+    |> dict.fold([], fn(acc, id, freq) {
+      acc
+      |> list.prepend(#(id, freq))
+      |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
+      |> list.take(3)
+    })
+    |> list.fold(1, fn(acc, x) { acc * x.0 })
 
   echo result
 }
